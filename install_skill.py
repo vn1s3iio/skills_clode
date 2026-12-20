@@ -2,22 +2,46 @@
 from pathlib import Path
 import argparse
 import datetime
+import shutil
 import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
 
 
-SKILLS = ("study-notes", "sync-folders")
+ROOT = HERE / ".agents" / "skills"
+
+
+def discover():
+    names = []
+    for folder in sorted(ROOT.iterdir()):
+        if folder.name.startswith(".") or folder.is_symlink() or not folder.is_dir():
+            continue
+        guide = folder / "SKILL.md"
+        if guide.is_file() and not guide.is_symlink():
+            names.append(folder.name)
+    if not names:
+        raise SystemExit(f"No skills found in {ROOT}")
+    return names
+
+
+def resources(source):
+    for path in source.rglob("*"):
+        relative = path.relative_to(source)
+        if ".git" in relative.parts or "__pycache__" in relative.parts or path.suffix == ".pyc":
+            continue
+        if path.is_symlink():
+            raise SystemExit(f"Unsupported symlink: {path}")
+        if path.is_file():
+            yield relative, path
 
 
 def install(home, name):
-    source = HERE / ".agents" / "skills" / name
-    files = {"SKILL.md": (source / "SKILL.md").read_bytes()}
+    files = dict(resources(ROOT / name))
+    # Keep supporting the original standalone CLI at the repository root.
     if name == "sync-folders":
-        files["README.md"] = (source / "README.md").read_bytes()
-        files["sync_folders.py"] = (HERE / "sync_folders.py").read_bytes()
-        compile(files["sync_folders.py"], "sync_folders.py", "exec")
+        script = files.setdefault(Path("sync_folders.py"), HERE / "sync_folders.py")
+        compile(script.read_bytes(), str(script), "exec")
 
     target = home / ".agents" / "skills" / name
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -25,7 +49,9 @@ def install(home, name):
         raise SystemExit(f"Unexpected target: {target}")
     backup = None
     if target.exists():
-        if all((target / k).is_file() and (target / k).read_bytes() == v for k, v in files.items()):
+        if all((target / k).is_file() and (target / k).read_bytes() == src.read_bytes()
+               and (target / k).stat().st_mode == src.stat().st_mode
+               for k, src in files.items()):
             print("Already installed:", target)
             return
         backups = home / ".agents" / f"{name}-backups"
@@ -34,8 +60,10 @@ def install(home, name):
     with tempfile.TemporaryDirectory(dir=target.parent) as temp:
         stage = Path(temp) / "package"
         stage.mkdir()
-        for filename, data in files.items():
-            (stage / filename).write_bytes(data)
+        for filename, src in files.items():
+            dest = stage / filename
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dest)
         if backup:
             target.rename(backup)
             print("Previous version saved:", backup)
@@ -51,10 +79,11 @@ def install(home, name):
 if __name__ == "__main__":
     if sys.version_info < (3, 10):
         raise SystemExit("Python 3.10+ required")
+    skills = discover()
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("skill", nargs="?", choices=SKILLS, help="Default: install both skills")
+    parser.add_argument("skill", nargs="?", choices=skills, help="Default: install all discovered skills")
     args = parser.parse_args()
-    selected = (args.skill,) if args.skill else SKILLS
+    selected = (args.skill,) if args.skill else skills
     for name in selected:
         install(Path.home(), name)
     print("Restart Codex and try", " or ".join("$" + name for name in selected))

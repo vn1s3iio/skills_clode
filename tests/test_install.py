@@ -16,10 +16,10 @@ class TestInstall(unittest.TestCase):
         self.home = Path(temp.name)
         self.skills = self.home / ".agents" / "skills"
 
-    def run_installer(self, *args):
+    def run_installer(self, *args, root=ROOT):
         env = dict(os.environ, HOME=str(self.home), USERPROFILE=str(self.home))
         return subprocess.check_output(
-            [sys.executable, str(ROOT / "install_skill.py"), *args],
+            [sys.executable, str(root / "install_skill.py"), *args],
             cwd=self.home, env=env, text=True
         )
 
@@ -31,7 +31,7 @@ class TestInstall(unittest.TestCase):
         self.assertTrue((self.skills / "sync-folders/README.md").is_file())
         self.assertEqual((self.skills / "sync-folders/sync_folders.py").read_bytes(),
                          (ROOT / "sync_folders.py").read_bytes())
-        self.assertEqual(self.run_installer().count("Already installed:"), 2)
+        self.assertEqual(self.run_installer().count("Already installed:"), len(list(self.skills.iterdir())))
         self.assertFalse(list(self.skills.parent.glob("*-backups")))
 
     def test_single_and_backup(self):
@@ -45,3 +45,22 @@ class TestInstall(unittest.TestCase):
         backups = list(self.skills.parent.glob("study-notes-backups/*/SKILL.md"))
         self.assertEqual([p.read_bytes() for p in backups], [b"custom"])
         self.assertIn(b"name: study-notes", guide.read_bytes())
+
+    def test_new_skill_without_registry(self):
+        repo = self.home / "repo"
+        root = repo / ".agents/skills"
+        folder = root / "paper-reading"
+        (folder / "templates").mkdir(parents=True)
+        (root / "unfinished").mkdir()
+        (repo / "install_skill.py").write_bytes((ROOT / "install_skill.py").read_bytes())
+        (folder / "SKILL.md").write_text("---\nname: paper-reading\ndescription: Read papers\n---")
+        template = folder / "templates/note.md"
+        template.write_bytes(b"first")
+        self.run_installer(root=repo)
+        installed = self.skills / "paper-reading/templates/note.md"
+        self.assertEqual(installed.read_bytes(), b"first")
+        self.assertFalse((self.skills / "unfinished").exists())
+        template.write_bytes(b"updated")
+        self.run_installer("paper-reading", root=repo)
+        self.assertEqual(installed.read_bytes(), b"updated")
+        self.assertIn("Already installed:", self.run_installer(root=repo))

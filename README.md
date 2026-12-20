@@ -1,6 +1,6 @@
 # skills_clode
 
-给 Codex 装两个中文技能。装好后，在自己的项目里输入 `$` 选择技能，再用中文说想做什么。
+给 Codex 安装仓库中的全部技能。装好后，在自己的项目里输入 `$` 选择技能，再用中文说想做什么。
 
 | 我想做什么 | 选哪个技能 | 在哪里用 |
 | --- | --- | --- |
@@ -11,7 +11,7 @@
 
 ### 新建 Codex 云环境后
 
-**每个新环境配置一次 Install script（安装脚本），就可以同时安装两个技能。** 已有这个输入框时，直接粘贴命令即可，无需另开配置对话。
+**每个新环境配置一次 Install script（安装脚本），就可以自动安装全部技能。** 已有这个输入框时，直接粘贴命令即可，无需另开配置对话。
 
 1. 打开「设置 → Codex Cloud → Environments」，选择要使用的环境，进入编辑页面。
 2. 找到 **Install script**，把下面整段粘贴进去。如果已有项目安装命令，请保留原内容并把这段追加到末尾。
@@ -32,7 +32,7 @@
 请检查当前用户 ~/.agents/skills/ 下的 study-notes/SKILL.md、sync-folders/SKILL.md 和 sync-folders/sync_folders.py 是否都存在。只检查，不修改文件。
 ```
 
-脚本每次执行时从 GitHub 下载 main 分支的当前版本，安装到执行脚本的用户目录。日志中两个技能都显示 `Installed` 或 `Already installed` 表示安装完成。安装不会创建上传任务。
+脚本每次执行时从 GitHub 下载 main 分支的当前版本，安装到执行脚本的用户目录。日志中每个技能都显示 `Installed` 或 `Already installed` 表示安装完成。安装不会创建上传任务。
 
 **安装失败时**，先检查环境是否有 Git、Python 3.10+ 和仓库读取权限。若日志显示成功但新对话找不到文件，确认安装脚本和 Codex 使用同一用户目录。
 
@@ -42,7 +42,7 @@
 
 1. 准备好 Codex 和 [Python 3.10 或更高版本](https://www.python.org/downloads/windows/)。打开 PowerShell，输入 `py -3 --version` 查看版本。
 2. [下载完整 ZIP](https://github.com/vn1s3iio/skills_clode/archive/refs/heads/main.zip)，右键选择「全部解压」。保留里面的 `.agents` 文件夹。
-3. 打开解压后的文件夹，双击 `Install-Skill.cmd`。两个技能都显示 `Installed` 或 `Already installed` 就装好了。
+3. 打开解压后的文件夹，双击 `Install-Skill.cmd`。每个技能都显示 `Installed` 或 `Already installed` 就装好了。
 4. 重新打开 Codex，打开你想保存笔记的项目，新建对话。输入 `$`，看看能否找到 `study-notes` 和 `sync-folders`。
 
 安装只复制技能文件。首次安装不会上传文件，也不会创建定时任务。
@@ -108,6 +108,23 @@ $sync-folders 暂停 notes
 ```
 
 [查看手动上传、排除文件、删除规则和故障排查](.agents/skills/sync-folders/README.md)
+
+## 4. 新增技能
+
+在 `.agents/skills/` 下新增一个独立目录，例如 `.agents/skills/paper-reading/SKILL.md`。文件开头写入技能名和用途，正文写使用步骤。示例：
+
+```markdown
+---
+name: paper-reading
+description: 阅读论文并整理研究问题、方法和局限。
+---
+
+按研究问题、方法、证据和局限分节总结，注明页码。
+```
+
+把配套脚本、模板等放在同一目录下，提交到 main。安装器扫描直接包含 SKILL.md 的一级子目录，跳过隐藏目录和没有入口文件的目录，递归复制配套文件。请勿放入密钥或符号链接。可用 `python3 install_skill.py --help` 查看发现的技能。
+
+不需要修改 Install script。已有云环境需要重新执行上面的克隆和安装命令，或刷新环境以运行安装脚本。只打开新对话不会下载更新。从仓库移除技能不会自动卸载本机副本。
 
 ## 常见问题
 
