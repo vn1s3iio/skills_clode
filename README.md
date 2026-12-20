@@ -11,63 +11,32 @@
 
 ### 新建 Codex 云环境后
 
-**每个独立的云环境都要单独配置一次。** 在 Windows 或另一个云环境装过，不能保证新环境里也有。只用云端的用户完成下面三步即可，跳过 Windows 安装。
+**每个新环境配置一次 Install script（安装脚本），就可以同时安装两个技能。** 已有这个输入框时，直接粘贴命令即可，无需另开配置对话。
 
-**第一步 · 打开环境设置对话**
+1. 打开「设置 → Codex Cloud → Environments」，选择要使用的环境，进入编辑页面。
+2. 找到 **Install script**，把下面整段粘贴进去。如果已有项目安装命令，请保留原内容并把这段追加到末尾。
 
-进入「设置 → Codex Cloud → Environments」，选择刚创建的环境，打开它的配置对话（Setup）。保留你平时学习用的项目仓库，确保环境能读取 `vn1s3iio/skills_clode`。如果仓库是私有的，请在环境设置里授权读取。
-
-**第二步 · 把下面这段话发给配置对话里的 Codex**
-
-```text
-请在这个云环境中安装 study-notes 和 sync-folders 两个技能，供以后的新对话使用。
-如果已有 vn1s3iio/skills_clode 仓库，就使用现有副本，否则克隆到临时目录。
-用当前用户运行仓库根目录的 python3 install_skill.py。
-检查 ~/.agents/skills/ 下两个技能各自的 SKILL.md 和 sync-folders/sync_folders.py。
-请告诉我检查结果。不要改我的项目代码，不要上传文件或创建定时任务。
-```
-
-如果提示需要应用仓库或网络权限，核对后选择 **Apply to this chat**，再继续安装。安装成功时，两项应分别显示 `Installed` 或 `Already installed`。
-
-**第三步 · 保存环境，再开新对话验证**
-
-等安装和检查完成，在配置页面选择 **Save for future chats**（保存供以后使用）。等发布完成后，用这个环境**新建对话**，分别发送下面两条消息。
-
-```text
-$study-notes 介绍一下笔记的目录结构，先不要写文件。
-```
-
-```text
-$sync-folders 介绍一下云端可以检查哪些上传信息，不要执行上传。
-```
-
-确认两个技能都能被识别后，以后用这个已保存的环境开新对话就可以直接调用。**只在普通对话里安装，文件可能不会保留到新对话。** 发布前已经打开的对话也不会自动切换版本。
-
-<details>
-<summary>找不到技能，或想手动安装？</summary>
-
-在新对话里让 Codex 检查以下三个文件。缺少文件时，先确认选中了刚发布的环境，再回到配置对话补装并重新保存。
-
-```text
-~/.agents/skills/study-notes/SKILL.md
-~/.agents/skills/sync-folders/SKILL.md
-~/.agents/skills/sync-folders/sync_folders.py
-```
-
-如果配置页面提供安装脚本（Setup script）输入框，也可以把以下命令追加到原有脚本中。需要 Git、Python 3.10+ 和仓库读取权限。保存脚本后还要实际运行并检查结果，再发布环境。
-
-```sh
+```bash
 (
   set -e
   work=$(mktemp -d)
-  git clone --depth 1 https://github.com/vn1s3iio/skills_clode.git "$work/skills_clode"
+  git clone --depth 1 --branch main https://github.com/vn1s3iio/skills_clode.git "$work/skills_clode"
   python3 "$work/skills_clode/install_skill.py"
 )
 ```
 
-</details>
+3. 保存环境设置，按页面提示运行安装或重新构建环境。若页面有 **Save for future chats**，请完成发布。等环境准备好后，选择该环境**新建对话**，已打开的对话可能仍在用旧版本。
+4. 在新对话输入 `$`，查看是否能选到 `study-notes` 和 `sync-folders`。也可以直接发送下面这句话。
 
-云端的 `$sync-folders` 可以检查有权限访问的 GitHub 仓库。要定时上传电脑 D 盘的文件，还需要在 Windows 本机设置任务。
+```text
+请检查当前用户 ~/.agents/skills/ 下的 study-notes/SKILL.md、sync-folders/SKILL.md 和 sync-folders/sync_folders.py 是否都存在。只检查，不修改文件。
+```
+
+脚本每次执行时从 GitHub 下载 main 分支的当前版本，安装到执行脚本的用户目录。日志中两个技能都显示 `Installed` 或 `Already installed` 表示安装完成。安装不会创建上传任务。
+
+**安装失败时**，先检查环境是否有 Git、Python 3.10+ 和仓库读取权限。若日志显示成功但新对话找不到文件，确认安装脚本和 Codex 使用同一用户目录。
+
+云端可以检查有权限访问的 GitHub 仓库。要定时上传 D 盘的文件，需要在 Windows 本机设置任务。
 
 ### Windows 本机安装
 
