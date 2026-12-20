@@ -1,4 +1,24 @@
-# Windows 文件夹定时上传
+# 上传与更新 · $sync-folders
+
+## 手动上传或监控 D:\mydocuments
+
+在 Windows PowerShell 中进入本仓库的 `.agents/skills/sync-folders` 目录或已安装的技能目录。需要 Git for Windows 和已登录的 GitHub 写入凭据。先检查文件是否适合公开，两个命令都会直接上传到 vn1s3iio/resume_clode 的 main 分支 mydocuments/，包括未被脚本排除的 Git 忽略文件。删除本地文件会保留远端副本。
+
+单次上传（-Daily 复用原任务的非交互执行模式，不注册任务）：
+
+```powershell
+powershell.exe -NoProfile -File .\Sync-Resume.ps1 -Daily
+```
+
+启动时上传一次，之后递归监控，连续变更停止约 2–4 秒后上传，失败后约 30 秒重试：
+
+```powershell
+powershell.exe -NoProfile -File .\Watch-Resume.ps1
+```
+
+按 Ctrl+C 停止监控。已有的 ResumeClodeDaily 计划任务不受影响，避免多个上传进程同时运行。
+
+## 可选的 Windows 文件夹定时上传
 
 已安装技能时，在 PowerShell 中运行以下命令。直接使用源码时，请进入下载的仓库根目录。
 
