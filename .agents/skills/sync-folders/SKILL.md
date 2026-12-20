@@ -21,27 +21,20 @@ $sync-folders 检查 OWNER/notes 的 main 分支 notes 目录，看看最近一�
 ## 在 Windows 上新建任务
 
 1. 安装 Git for Windows 和 Python 3.10 或更高版本（含 py 启动器）。准备好有写入权限的 GitHub 仓库。
-2. 打开 PowerShell。首次下载工具时运行下一行，已有仓库就跳过。
+2. 在 PowerShell 中进入脚本所在目录。使用安装器安装后，运行以下命令。如果直接使用仓库，请把第一行路径换成仓库根目录。
 
 ```powershell
-git clone https://github.com/vn1s3iio/skills_clode.git "$HOME\skills_clode"
-```
-
-3. 进入工具目录并更新。每次新开 PowerShell 时先运行第一行。若仓库放在其他位置，换成实际路径。
-
-```powershell
-Set-Location "$HOME\skills_clode"
-git pull --ff-only origin main
+Set-Location "$HOME\.agents\skills\sync-folders"
 py -3 .\sync_folders.py list
 ```
 
-4. 将示例中的 notes、源文件夹、OWNER/notes 和时间换成自己的。任务名用小写字母开头，可含小写字母、数字、短横线和下划线。默认上传到 main 分支下与任务同名的目录。可追加 `--branch 分支名` 或 `--dest archive/notes`。
+3. 将示例中的 notes、源文件夹、OWNER/notes 和时间换成自己的。任务名用小写字母开头，可含小写字母、数字、短横线和下划线。默认上传到 main 分支下与任务同名的目录。可追加 `--branch 分支名` 或 `--dest archive/notes`。
 
 ```powershell
 py -3 .\sync_folders.py add notes "D:\Notes" OWNER/notes 20:00 --exclude "*.zip"
 ```
 
-5. 检查仓库可见性和清单，确认后在本机输入大写 `YES`。工具会立即上传并注册定时任务。**以后新增文件也会上传，包括 .gitignore 忽略的文件。** 默认保留远端旧文件。仅在明确希望同步删除时使用 `--delete`，先阅读[删除规则](../../../README.md)。
+4. 检查仓库可见性和清单，确认后在本机输入大写 `YES`。工具会立即上传并注册定时任务。**以后新增文件也会上传，包括 .gitignore 忽略的文件。** 默认保留远端旧文件。仅在明确希望同步删除时使用 `--delete`，先阅读[删除规则](README.md)。
 
 ## 日常操作速查
 
@@ -63,7 +56,7 @@ py -3 .\sync_folders.py add notes "D:\Notes" OWNER/notes 20:00 --exclude "*.zip"
 
 ## Codex 执行说明
 
-使用仓库根目录的 sync_folders.py 和 README.md。按用户意图只执行对应操作。
+先找本技能目录中的 sync_folders.py，源码仓库中使用仓库根目录的同名脚本。用脚本的绝对路径调用，说明见本技能目录的 README.md。按用户意图只执行对应操作。
 
 - 新增时确定任务名、源目录、owner/repo 和时间。默认 main、同名子目录、保留远端旧文件。只有用户明确指定才加 --delete。检查目标和公开风险，让用户在本机审阅清单并输入 YES。
 - 在 Windows 工作目录用 py -3 .\sync_folders.py list 查看本机任务。按 README 的命令表管理。只有明确要求上传时才用 run 或 all。不要将配置、日志或凭据提交到仓库。

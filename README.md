@@ -1,64 +1,100 @@
-# skills_clode · Codex 技能库
+# skills_clode
 
-## 一键安装到当前用户的 Codex
+给 Codex 装两个中文技能。装好后，在自己的项目里输入 `$` 选择技能，再用中文说想做什么。
 
-Windows 安装 Python 3.10+（含 py 启动器）后，在最新的完整仓库中双击 **Install-Skill.cmd**。已有仓库可先在仓库目录运行 `git pull --ff-only origin main`。首次下载可[获取 ZIP](https://github.com/vn1s3iio/skills_clode/archive/refs/heads/main.zip)，请完整解压，保留 .agents 目录。Linux 云环境在仓库根目录运行 `python3 install_skill.py`。
+| 我想做什么 | 选哪个技能 | 在哪里用 |
+| --- | --- | --- |
+| 把一段对话整理成有日期、有目录的学习笔记 | [`$study-notes`](.agents/skills/study-notes/SKILL.md) | 本机或云端的学习项目 |
+| 把电脑上的文件夹定时上传到 GitHub | [`$sync-folders`](.agents/skills/sync-folders/README.md) | Windows 本机 |
 
-看到 Installed 或 Already installed 后重新打开 Codex，在其他项目输入 `$sync-folders 查看使用方法`。安装目录为 `~/.agents/skills/sync-folders`。更新时重新运行，旧版如有差异会整体备份到 `~/.agents/sync-folders-backups`。安装只复制技能、脚本和说明，不上传文件或修改计划任务。每个独立环境需分别安装。Windows 定时任务仍须在本机运行。
+## 1. 安装一次
 
-每个任务将一个 Windows 文件夹递归上传到一个 GitHub 仓库的独立子目录。避免重复上传同一目标。
+**Windows 用户**
 
-## 首次使用
+1. 准备好 Codex 和 [Python 3.10 或更高版本](https://www.python.org/downloads/windows/)。打开 PowerShell，输入 `py -3 --version` 查看版本。
+2. [下载完整 ZIP](https://github.com/vn1s3iio/skills_clode/archive/refs/heads/main.zip)，右键选择「全部解压」。保留里面的 `.agents` 文件夹。
+3. 打开解压后的文件夹，双击 `Install-Skill.cmd`。两个技能都显示 `Installed` 或 `Already installed` 就装好了。
+4. 重新打开 Codex，打开你想保存笔记的项目，新建对话。输入 `$`，看看能否找到 `study-notes` 和 `sync-folders`。
 
-需要 Git for Windows、Python 3.10+（含 py 启动器）和目标仓库写权限。目标仓库须已创建，可为空。已有提交时请使用已有分支。打开 PowerShell，在已克隆的仓库中运行以下命令。没有本地仓库时先执行 `git clone https://github.com/vn1s3iio/skills_clode.git "$HOME\skills_clode"`。
+安装只复制技能文件。首次安装不会上传文件，也不会创建定时任务。
+
+<details>
+<summary>只想装一个技能，或者在 macOS、Linux、Codex 云环境中使用</summary>
+
+在解压后的仓库根目录打开终端。Windows PowerShell 下任选一行。
 
 ```powershell
-Set-Location "$HOME\skills_clode"
-git pull --ff-only origin main
-py -3 --version
-py -3 .\sync_folders.py list
+py -3 .\install_skill.py study-notes
+py -3 .\install_skill.py sync-folders
 ```
 
-将下面的路径和仓库替换成自己的，按需逐条运行。任务名用小写字母开头，可包含数字、下划线和短横线。时间为 Windows 本地时间，间隔任务从午夜开始计算。
+macOS、Linux 或云环境需要 Python 3.10+。在仓库根目录运行以下命令，末尾也可以加单个技能名。
 
-```powershell
-py -3 .\sync_folders.py add notes "D:\Notes" OWNER/notes 20:00
-py -3 .\sync_folders.py add study "D:\Study" OWNER/study SUN@18:00 --branch main --dest archive/study --exclude "*.zip" --exclude node_modules
-py -3 .\sync_folders.py add code "D:\Code" OWNER/projects 2h
+```sh
+python3 install_skill.py
 ```
 
-核对文件清单、目标仓库及可见性，输入 YES 后立即上传并注册计划任务。按 Git 提示在本机登录。**未来新增文件会自动上传，包括被 .gitignore 忽略的文件。** 跳过隐藏、系统、链接、部分凭据和临时文件，详见脚本 SKIP。请将敏感资料放在源目录之外。单个文件超过 100 MiB 会中止任务。排除规则可重复，匹配文件名或用 / 分隔的相对路径。空目录不会上传。
-
-默认保留远端旧文件，同路径内容以本地为准。新增任务时可选 `--delete`，会删除上次同步后本地消失或被排除的文件。远端内容已变时停止删除。源目录为空时停止整个任务。不要让不同电脑或旧任务写入重叠目录。
-
-## 日常管理
-
-在仓库目录执行 `py -3 .\sync_folders.py` 并追加下表参数。
-
-| 参数 | 操作 |
-| --- | --- |
-| list | 查看本机配置 |
-| time notes 21:30 | 修改时间，也支持 MON@09:00 或 3h |
-| pause notes / resume notes | 暂停或恢复定时任务 |
-| run notes | 立即上传指定任务，包括已暂停的任务 |
-| all | 逐个上传未暂停的任务 |
-| status notes | 查看最近日志和 Windows 计划任务详情 |
-
-任务使用当前登录用户，电脑需要开机、联网且用户已登录。配置、安装副本、上次文件记录和日志存在 %LOCALAPPDATA%\FolderSync。更新仓库后用 time 重新设置原时间即可刷新对应脚本副本。若首次上传成功但注册失败，修复任务计划程序权限后执行 time 再 resume。定时登录失败时用 run 在本机重新认证。多个任务同时写同一分支可能推送冲突，建议错开时间，失败后重新运行。
-
-在支持仓库技能的 Codex 会话中使用 `$sync-folders 检查上传情况`。云端只能验证有权限读取的远端内容，无法直接操作 Windows D 盘。
-
-## 在其他云环境自动安装
-
-为每个环境授权读取本仓库，将以下命令加入环境安装脚本。需要 Git 和 Python 3.10+，请用运行 Codex 的用户执行。
+如果云环境每次都会重建，可以把以下命令放进环境安装脚本。需要 Git 和仓库读取权限。
 
 ```sh
 (
   set -e
   work=$(mktemp -d)
-  git clone --depth 1 --branch main https://github.com/vn1s3iio/skills_clode.git "$work/skills_clode"
+  git clone --depth 1 https://github.com/vn1s3iio/skills_clode.git "$work/skills_clode"
   python3 "$work/skills_clode/install_skill.py"
 )
 ```
 
-安装后在新会话输入 `$sync-folders 查看使用方法`。云端可检查远端文件，Windows 文件夹上传仍需在本机运行。详见[技能指南](.agents/skills/sync-folders/SKILL.md)。
+每个环境分别安装。云端可以检查有权限读取的 GitHub 仓库，无法直接读取你电脑的 D 盘。
+
+</details>
+
+## 2. 试着写第一篇笔记
+
+在刚学完一个知识点的对话里，直接发送下面这句话。
+
+```text
+$study-notes 把刚才学的内容整理到笔记里。保留关键推导，用一个例子串起来，更新总览。只写笔记，不改源码。
+```
+
+如果你在新对话里，可以把学习内容一起发给 Codex。可以直接试这条。
+
+```text
+$study-notes 帮我记一篇「电频率与电角度」。每秒更新 10000 次，电频率 7 Hz，每次增加 0.252°。写清这个数字怎么算出来的。
+```
+
+在没有既有笔记结构的项目中，打开 `notes/00-overview/README.md`，点击标题就能进入对应模块。下面是一种目录结构。
+
+```text
+notes/
+├── 00-overview/README.md       总览、日期和链接
+└── 01-electrical-angle/README.md  公式、推导和算例
+```
+
+以后补充同一篇，直接说 `$study-notes 在电频率这篇里补上角度回绕，其他部分保持不变。`
+
+## 3. 需要定时上传时再设置
+
+在 Windows 本机安装 [Git for Windows](https://git-scm.com/download/win)，准备一个你有写入权限的 GitHub 仓库。把下面的路径、用户名和仓库名换成自己的。
+
+```text
+$sync-folders 新建 notes 任务，每天 20:00 把 D:\Notes 上传到 我的用户名/我的仓库 的 main 分支 notes 目录。
+```
+
+先核对目标仓库是否公开、文件清单里有没有隐私资料。确认后在本机输入 `YES`，工具会立即上传一次，并创建 Windows 计划任务。
+
+**以后新增的文件也可能上传，包括被 .gitignore 忽略的文件。** 请把密钥和私人资料移到同步目录外。定时运行时电脑需要开机、联网且用户已登录。
+
+```text
+$sync-folders 查看 notes 最近一次上传结果
+$sync-folders 把 notes 改成每周日 18:00
+$sync-folders 暂停 notes
+```
+
+[查看手动上传、排除文件、删除规则和故障排查](.agents/skills/sync-folders/README.md)
+
+## 常见问题
+
+- **找不到技能？** 检查当前用户的 `~/.agents/skills/` 下是否有对应的技能文件夹和 `SKILL.md`。确认安装和使用 Codex 在同一环境，然后重启 Codex。
+- **如何更新？** 重新下载最新版并运行安装器。有差异的旧版本会备份到 `~/.agents/技能名-backups/`。已有定时任务的脚本更新方法见[上传指南](.agents/skills/sync-folders/README.md)。
+- **笔记会自动出现在 GitHub 吗？** 单独安装技能不会自动上传。需要明确让 Codex 提交并推送，或在 Windows 设置定时上传。避免两种方式同时写入同一个远端目录。
