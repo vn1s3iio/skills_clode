@@ -64,3 +64,23 @@ class TestInstall(unittest.TestCase):
         self.run_installer("paper-reading", root=repo)
         self.assertEqual(installed.read_bytes(), b"updated")
         self.assertIn("Already installed:", self.run_installer(root=repo))
+
+    def test_manager(self):
+        self.assertIn("Not installed: study-notes", self.run_installer("--check"))
+        self.assertFalse(self.skills.exists())
+        self.run_installer("skill-manager")
+        self.run_installer("study-notes")
+        guide = self.skills / "study-notes/SKILL.md"
+        original = guide.read_bytes()
+        guide.write_bytes(b"custom")
+        check = self.run_installer("--check")
+        self.assertIn("Current: skill-manager", check)
+        self.assertIn("Different: study-notes", check)
+        self.assertEqual(guide.read_bytes(), b"custom")
+        self.run_installer("--update")
+        self.assertFalse((self.skills / "sync-folders").exists())
+        self.assertEqual(guide.read_bytes(), original)
+        self.run_installer("--restore", "study-notes")
+        self.assertEqual(guide.read_bytes(), b"custom")
+        self.run_installer("--restore", "study-notes")
+        self.assertEqual(guide.read_bytes(), original)

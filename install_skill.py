@@ -36,25 +36,54 @@ def resources(source):
             yield relative, path
 
 
-def install(home, name):
+def package(name):
     files = dict(resources(ROOT / name))
     # Keep supporting the original standalone CLI at the repository root.
     if name == "sync-folders":
         script = files.setdefault(Path("sync_folders.py"), HERE / "sync_folders.py")
         compile(script.read_bytes(), str(script), "exec")
 
+    return files
+
+
+def matches(target, files):
+    existing = dict(resources(target))
+    return existing.keys() == files.keys() and all(
+        existing[k].read_bytes() == src.read_bytes()
+        and existing[k].stat().st_mode == src.stat().st_mode
+        for k, src in files.items()
+    )
+
+
+def manage(home, name, action):
     target = home / ".agents" / "skills" / name
+    backups = home / ".agents" / f"{name}-backups"
+    if target.is_symlink() or backups.is_symlink():
+        raise SystemExit(f"Unexpected symlink for {name}")
+    installed = (target / "SKILL.md").is_file()
+    if action == "restore":
+        versions = sorted(p for p in backups.glob("????????-??????-??????")
+                          if not p.is_symlink() and (p / "SKILL.md").is_file())
+        if not versions:
+            raise SystemExit(f"No backup for {name}")
+        files = dict(resources(versions[-1]))
+        print("Restoring from:", versions[-1])
+    elif action in ("check", "update") and not installed:
+        print("Not installed:", name)
+        return
+    else:
+        files = package(name)
+    if action == "check":
+        print("Current:" if matches(target, files) else "Different:", name)
+        return
     target.parent.mkdir(parents=True, exist_ok=True)
     if target.is_symlink() or (target.exists() and not target.is_dir()):
         raise SystemExit(f"Unexpected target: {target}")
     backup = None
     if target.exists():
-        if all((target / k).is_file() and (target / k).read_bytes() == src.read_bytes()
-               and (target / k).stat().st_mode == src.stat().st_mode
-               for k, src in files.items()):
+        if matches(target, files):
             print("Already installed:", target)
             return
-        backups = home / ".agents" / f"{name}-backups"
         backups.mkdir(exist_ok=True)
         backup = backups / datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     with tempfile.TemporaryDirectory(dir=target.parent) as temp:
@@ -82,8 +111,12 @@ if __name__ == "__main__":
     skills = discover()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("skill", nargs="?", choices=skills, help="Default: install all discovered skills")
+    group = parser.add_mutually_exclusive_group()
+    for action in ("check", "update", "restore"):
+        group.add_argument("--" + action, dest="action", action="store_const", const=action)
     args = parser.parse_args()
+    if args.action == "restore" and not args.skill:
+        parser.error("--restore requires a skill name")
     selected = (args.skill,) if args.skill else skills
     for name in selected:
-        install(Path.home(), name)
-    print("Restart Codex and try", " or ".join("$" + name for name in selected))
+        manage(Path.home(), name, args.action or "install")
