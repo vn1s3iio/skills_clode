@@ -1,20 +1,39 @@
 # skills_clode
 
-个人 Codex 技能库。云端直接复制提示词，本机可按需安装。
+## 复制技能名
 
-| 技能 | 使用示例 |
-| --- | --- |
-| [study-notes](.agents/skills/study-notes/SKILL.md) | 把刚才的讨论整理成学习笔记，保留推导并更新目录。 |
-| [sync-folders](.agents/skills/sync-folders/README.md) | 检查 GitHub 仓库最近一次上传，或在 Windows 本机设置定时同步。 |
+点击代码框右上角即可复制名称。要直接下载，请跳到[完整提示词](#云端免安装提示词)。
+
+**[学习笔记](.agents/skills/study-notes/SKILL.md)**
+
+```text
+study-notes
+```
+
+**[文件夹同步](.agents/skills/sync-folders/README.md)**
+
+```text
+sync-folders
+```
 
 ## 云端免安装提示词
 
-复制下面的提示词，只需把第一行的 `study-notes` 换成你想下载的技能名。
+选一段复制到新对话即可，无需替换技能名。
+
+**下载学习笔记技能**
 
 ```text
 帮我下载 study-notes 技能，供本次对话后续使用。
-从 https://github.com/vn1s3iio/skills_clode 的 main 分支读取 .agents/skills/ 下对应的技能目录，将 SKILL.md 和同版本配套文件保存到独立临时目录。若下载的是 sync-folders，还需包含仓库根目录的 sync_folders.py。
-只下载并核对文件，不安装、不执行技能、不修改项目或环境配置、不上传或提交。完成后告诉我技能名和保存路径，无法下载时说明原因。
+从 https://github.com/vn1s3iio/skills_clode 的 main 分支下载 .agents/skills/study-notes/ 到独立临时目录。
+只下载并核对 SKILL.md 和配套文件，不安装、不执行、不修改项目或环境配置、不上传或提交。成功后告诉我技能名和保存路径，失败时说明原因。
+```
+
+**下载文件夹同步技能**
+
+```text
+帮我下载 sync-folders 技能，供本次对话后续使用。
+从 https://github.com/vn1s3iio/skills_clode 的 main 分支下载 .agents/skills/sync-folders/ 和同版本的根目录脚本 sync_folders.py 到独立临时目录。
+只下载并核对 SKILL.md 和配套文件，不安装、不执行、不修改项目或环境配置、不上传或提交。成功后告诉我技能名和保存路径，失败时说明原因。
 ```
 
 下载后可在同一对话中按需使用。云端无法直接读取电脑上的 D 盘。
