@@ -7,34 +7,54 @@
 | 把一段对话整理成有日期、有目录的学习笔记 | [`$study-notes`](.agents/skills/study-notes/SKILL.md) | 本机或云端的学习项目 |
 | 把电脑上的文件夹定时上传到 GitHub | [`$sync-folders`](.agents/skills/sync-folders/README.md) | Windows 本机 |
 
-## 1. 安装一次
+## 1. 选择安装位置
 
-**Windows 用户**
+### 新建 Codex 云环境后
 
-1. 准备好 Codex 和 [Python 3.10 或更高版本](https://www.python.org/downloads/windows/)。打开 PowerShell，输入 `py -3 --version` 查看版本。
-2. [下载完整 ZIP](https://github.com/vn1s3iio/skills_clode/archive/refs/heads/main.zip)，右键选择「全部解压」。保留里面的 `.agents` 文件夹。
-3. 打开解压后的文件夹，双击 `Install-Skill.cmd`。两个技能都显示 `Installed` 或 `Already installed` 就装好了。
-4. 重新打开 Codex，打开你想保存笔记的项目，新建对话。输入 `$`，看看能否找到 `study-notes` 和 `sync-folders`。
+**每个独立的云环境都要单独配置一次。** 在 Windows 或另一个云环境装过，不能保证新环境里也有。只用云端的用户完成下面三步即可，跳过 Windows 安装。
 
-安装只复制技能文件。首次安装不会上传文件，也不会创建定时任务。
+**第一步 · 打开环境设置对话**
+
+进入「设置 → Codex Cloud → Environments」，选择刚创建的环境，打开它的配置对话（Setup）。保留你平时学习用的项目仓库，确保环境能读取 `vn1s3iio/skills_clode`。如果仓库是私有的，请在环境设置里授权读取。
+
+**第二步 · 把下面这段话发给配置对话里的 Codex**
+
+```text
+请在这个云环境中安装 study-notes 和 sync-folders 两个技能，供以后的新对话使用。
+如果已有 vn1s3iio/skills_clode 仓库，就使用现有副本，否则克隆到临时目录。
+用当前用户运行仓库根目录的 python3 install_skill.py。
+检查 ~/.agents/skills/ 下两个技能各自的 SKILL.md 和 sync-folders/sync_folders.py。
+请告诉我检查结果。不要改我的项目代码，不要上传文件或创建定时任务。
+```
+
+如果提示需要应用仓库或网络权限，核对后选择 **Apply to this chat**，再继续安装。安装成功时，两项应分别显示 `Installed` 或 `Already installed`。
+
+**第三步 · 保存环境，再开新对话验证**
+
+等安装和检查完成，在配置页面选择 **Save for future chats**（保存供以后使用）。等发布完成后，用这个环境**新建对话**，分别发送下面两条消息。
+
+```text
+$study-notes 介绍一下笔记的目录结构，先不要写文件。
+```
+
+```text
+$sync-folders 介绍一下云端可以检查哪些上传信息，不要执行上传。
+```
+
+确认两个技能都能被识别后，以后用这个已保存的环境开新对话就可以直接调用。**只在普通对话里安装，文件可能不会保留到新对话。** 发布前已经打开的对话也不会自动切换版本。
 
 <details>
-<summary>只想装一个技能，或者在 macOS、Linux、Codex 云环境中使用</summary>
+<summary>找不到技能，或想手动安装？</summary>
 
-在解压后的仓库根目录打开终端。Windows PowerShell 下任选一行。
+在新对话里让 Codex 检查以下三个文件。缺少文件时，先确认选中了刚发布的环境，再回到配置对话补装并重新保存。
 
-```powershell
-py -3 .\install_skill.py study-notes
-py -3 .\install_skill.py sync-folders
+```text
+~/.agents/skills/study-notes/SKILL.md
+~/.agents/skills/sync-folders/SKILL.md
+~/.agents/skills/sync-folders/sync_folders.py
 ```
 
-macOS、Linux 或云环境需要 Python 3.10+。在仓库根目录运行以下命令，末尾也可以加单个技能名。
-
-```sh
-python3 install_skill.py
-```
-
-如果云环境每次都会重建，可以把以下命令放进环境安装脚本。需要 Git 和仓库读取权限。
+如果配置页面提供安装脚本（Setup script）输入框，也可以把以下命令追加到原有脚本中。需要 Git、Python 3.10+ 和仓库读取权限。保存脚本后还要实际运行并检查结果，再发布环境。
 
 ```sh
 (
@@ -45,7 +65,34 @@ python3 install_skill.py
 )
 ```
 
-每个环境分别安装。云端可以检查有权限读取的 GitHub 仓库，无法直接读取你电脑的 D 盘。
+</details>
+
+云端的 `$sync-folders` 可以检查有权限访问的 GitHub 仓库。要定时上传电脑 D 盘的文件，还需要在 Windows 本机设置任务。
+
+### Windows 本机安装
+
+1. 准备好 Codex 和 [Python 3.10 或更高版本](https://www.python.org/downloads/windows/)。打开 PowerShell，输入 `py -3 --version` 查看版本。
+2. [下载完整 ZIP](https://github.com/vn1s3iio/skills_clode/archive/refs/heads/main.zip)，右键选择「全部解压」。保留里面的 `.agents` 文件夹。
+3. 打开解压后的文件夹，双击 `Install-Skill.cmd`。两个技能都显示 `Installed` 或 `Already installed` 就装好了。
+4. 重新打开 Codex，打开你想保存笔记的项目，新建对话。输入 `$`，看看能否找到 `study-notes` 和 `sync-folders`。
+
+安装只复制技能文件。首次安装不会上传文件，也不会创建定时任务。
+
+<details>
+<summary>只想装一个技能，或者在 macOS、Linux中使用</summary>
+
+在解压后的仓库根目录打开终端。Windows PowerShell 下任选一行。
+
+```powershell
+py -3 .\install_skill.py study-notes
+py -3 .\install_skill.py sync-folders
+```
+
+macOS、Linux 需要 Python 3.10+。在仓库根目录运行以下命令，末尾也可以加单个技能名。
+
+```sh
+python3 install_skill.py
+```
 
 </details>
 
