@@ -2,7 +2,7 @@
 
 ## 复制技能名
 
-点击代码框右上角即可复制名称。要直接下载，请跳到[完整提示词](#云端免安装提示词)。
+点击代码框右上角即可复制名称。要安装指定技能，请跳到[完整提示词](#云端安装提示词)。
 
 **[学习笔记](.agents/skills/study-notes/SKILL.md)**
 
@@ -16,27 +16,29 @@ study-notes
 sync-folders
 ```
 
-## 云端免安装提示词
+## 云端安装提示词
 
-选一段复制到新对话即可，无需替换技能名。
+在目标环境的对话中发送对应提示词。每段只安装一个技能。
 
-**下载学习笔记技能**
-
-```text
-帮我下载 study-notes 技能，供本次对话后续使用。
-从 https://github.com/vn1s3iio/skills_clode 的 main 分支下载 .agents/skills/study-notes/ 到独立临时目录。
-只下载并核对 SKILL.md 和配套文件，不安装、不执行、不修改项目或环境配置、不上传或提交。成功后告诉我技能名和保存路径，失败时说明原因。
-```
-
-**下载文件夹同步技能**
+**安装学习笔记技能**
 
 ```text
-帮我下载 sync-folders 技能，供本次对话后续使用。
-从 https://github.com/vn1s3iio/skills_clode 的 main 分支下载 .agents/skills/sync-folders/ 和同版本的根目录脚本 sync_folders.py 到独立临时目录。
-只下载并核对 SKILL.md 和配套文件，不安装、不执行、不修改项目或环境配置、不上传或提交。成功后告诉我技能名和保存路径，失败时说明原因。
+请把 https://github.com/vn1s3iio/skills_clode 的 main 分支克隆到独立临时目录。
+在该仓库根目录运行 python3 install_skill.py study-notes，仅安装 study-notes 到当前用户的真实主目录，不要更改 HOME。
+核对 ~/.agents/skills/study-notes/ 下的SKILL.md。分别报告文件安装结果和 Codex 技能识别结果，无法验证时请注明原因。
+不要执行技能任务、修改项目文件或环境配置，也不要上传或提交。
 ```
 
-下载后可在同一对话中按需使用。云端无法直接读取电脑上的 D 盘。
+**安装文件夹同步技能**
+
+```text
+请把 https://github.com/vn1s3iio/skills_clode 的 main 分支克隆到独立临时目录。
+在该仓库根目录运行 python3 install_skill.py sync-folders，仅安装 sync-folders 到当前用户的真实主目录，不要更改 HOME。
+核对 ~/.agents/skills/sync-folders/ 下的SKILL.md、README.md 和 sync_folders.py。分别报告文件安装结果和 Codex 技能识别结果，无法验证时请注明原因。
+不要执行技能任务、修改项目文件或环境配置，也不要上传或提交。
+```
+
+安装后输入 `$` 查找技能。如果菜单没有更新，可在同一环境新开对话再试。文件安装成功不代表当前界面已加载技能。云端无法直接读取电脑上的 D 盘。
 
 ## 本机安装与更新
 
@@ -49,4 +51,4 @@ sync-folders
 
 ## 新增技能
 
-在 `.agents/skills/<技能名>/` 下添加 `SKILL.md`，写明 `name`、`description` 和使用步骤，配套文件放在同一目录。推送到 `main` 后，云端可按需读取，本机重新安装即可。
+在 `.agents/skills/<技能名>/` 下添加 `SKILL.md`，写明 `name`、`description` 和使用步骤，配套文件放在同一目录。推送到 `main` 后，重新运行安装器即可获取新技能。
