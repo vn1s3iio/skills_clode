@@ -19,7 +19,7 @@
 $skill-manager 安装 study-notes
 ```
 
-**[文件夹同步](.agents/skills/sync-folders/README.md)** · 在 Windows 上手动上传 D:\mydocuments 或持续监控更新，另支持定时上传。
+**[文件夹同步](.agents/skills/sync-folders/README.md)** · 上传 Windows 文件夹到当前或指定的 GitHub 仓库，支持持续监控。
 
 ```text
 $skill-manager 安装 sync-folders
